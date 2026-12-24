@@ -1,0 +1,177 @@
+<template>
+    <div class="slds-p-around_medium">
+
+        <template if:true={isLoading}>
+            <lightning-spinner alternative-text="Loading Testy activity" size="medium"></lightning-spinner>
+        </template>
+
+        <template if:true={loadError}>
+            <div class="slds-notify slds-notify_alert slds-theme_alert-texture slds-theme_error" role="alert">
+                <span class="slds-assistive-text">Error</span>
+                <h2>Couldn't load Testy activity — {loadError}</h2>
+            </div>
+        </template>
+
+        <template if:false={isLoading}>
+            <template if:false={loadError}>
+
+                <div class="slds-page-header slds-page-header_object-home slds-m-bottom_medium">
+                    <div class="slds-page-header__row">
+                        <div class="slds-page-header__col-title">
+                            <div class="slds-media">
+                                <div class="slds-media__figure">
+                                    <lightning-icon icon-name="standard:bot" size="medium"></lightning-icon>
+                                </div>
+                                <div class="slds-media__body">
+                                    <div class="slds-page-header__name">
+                                        <div class="slds-page-header__name-title">
+                                            <h1>
+                                                <span class="slds-page-header__title slds-truncate" title="Testy Ops Console">Testy Ops Console</span>
+                                            </h1>
+                                        </div>
+                                    </div>
+                                    <p class="slds-page-header__name-meta">Service Cloud · Agentforce Monitoring</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="slds-page-header__col-actions">
+                            <lightning-button-icon icon-name="utility:refresh" alternative-text="Refresh"
+                                title="Refresh" onclick={handleRefresh}></lightning-button-icon>
+                        </div>
+                    </div>
+                </div>
+
+                <p class="slds-text-title_caps slds-text-color_weak slds-m-bottom_x-small">Case pipeline</p>
+                <div class="slds-grid slds-grid_vertical-align-center slds-wrap slds-m-bottom_medium testy-pipeline">
+                    <div class="slds-col slds-size_1-of-2 slds-medium-size_1-of-5 slds-p-around_xx-small">
+                        <div class="slds-box slds-box_x-small slds-theme_shade slds-text-align_center">
+                            <p class="slds-text-body_small slds-text-color_weak">Cases Created</p>
+                            <p class="slds-text-heading_large">{stats.casesCreated}</p>
+                        </div>
+                    </div>
+                    <div class="slds-hide slds-medium-block slds-col_bump-left testy-pipeline__arrow">
+                        <lightning-icon icon-name="utility:chevronright" size="x-small" class="testy-pipeline__arrow-icon"></lightning-icon>
+                    </div>
+                    <div class="slds-col slds-size_1-of-2 slds-medium-size_1-of-5 slds-p-around_xx-small">
+                        <div class="slds-box slds-box_x-small slds-theme_shade slds-text-align_center">
+                            <p class="slds-text-body_small slds-text-color_weak">Routed to Developer Support</p>
+                            <p class="slds-text-heading_large">{stats.routedToDeveloperSupport}</p>
+                        </div>
+                    </div>
+                    <div class="slds-hide slds-medium-block testy-pipeline__arrow">
+                        <lightning-icon icon-name="utility:chevronright" size="x-small" class="testy-pipeline__arrow-icon"></lightning-icon>
+                    </div>
+                    <div class="slds-col slds-size_1-of-2 slds-medium-size_1-of-5 slds-p-around_xx-small">
+                        <div class="slds-box slds-box_x-small slds-theme_shade slds-text-align_center">
+                            <p class="slds-text-body_small slds-text-color_weak">Diagnosed</p>
+                            <p class="slds-text-heading_large">{stats.diagnosed}</p>
+                        </div>
+                    </div>
+                    <div class="slds-hide slds-medium-block testy-pipeline__arrow">
+                        <lightning-icon icon-name="utility:chevronright" size="x-small" class="testy-pipeline__arrow-icon"></lightning-icon>
+                    </div>
+                    <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-5 slds-p-around_xx-small">
+                        <div class="slds-grid slds-box slds-box_x-small slds-p-around_none slds-theme_shade testy-pipeline__outcome">
+                            <div class="slds-col slds-size_1-of-2 slds-text-align_center slds-p-around_x-small testy-pipeline__resolved">
+                                <p class="slds-text-body_small">Resolved</p>
+                                <p class="slds-text-heading_medium">{stats.resolved}</p>
+                            </div>
+                            <div class="slds-col slds-size_1-of-2 slds-text-align_center slds-p-around_x-small testy-pipeline__escalated">
+                                <p class="slds-text-body_small">Escalated</p>
+                                <p class="slds-text-heading_medium">{stats.escalated}</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <p class="slds-text-title_caps slds-text-color_weak slds-m-bottom_x-small">Diagnosis outcome · automationEligibility on diagnosed cases</p>
+                <div class="slds-grid slds-gutters slds-wrap slds-m-bottom_medium">
+                    <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2">
+                        <div class="slds-box slds-box_x-small">
+                            <div class="slds-media slds-media_center">
+                                <div class="slds-media__figure">
+                                    <lightning-icon icon-name="utility:success" variant="success" size="small"></lightning-icon>
+                                </div>
+                                <div class="slds-media__body">
+                                    <p class="slds-text-body_small slds-text-color_weak">Diagnosed with suggested fix</p>
+                                    <p class="slds-text-heading_large">{stats.diagnosedWithFix}
+                                        <span class="slds-text-body_small slds-text-color_weak">of {stats.diagnosed} diagnosed</span>
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2">
+                        <div class="slds-box slds-box_x-small">
+                            <div class="slds-media slds-media_center">
+                                <div class="slds-media__figure">
+                                    <lightning-icon icon-name="utility:warning" variant="warning" size="small"></lightning-icon>
+                                </div>
+                                <div class="slds-media__body">
+                                    <p class="slds-text-body_small slds-text-color_weak">Escalated for developer review</p>
+                                    <p class="slds-text-heading_large">{stats.escalatedForReview}
+                                        <span class="slds-text-body_small slds-text-color_weak">of {stats.diagnosed} diagnosed</span>
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <p class="slds-text-title_caps slds-text-color_weak slds-m-bottom_x-small">Drill into the data</p>
+                <div class="slds-grid slds-gutters slds-wrap slds-m-bottom_medium">
+                    <template for:each={cards} for:item="card">
+                        <div key={card.key} class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-p-bottom_small">
+                            <article class={card.articleClass} data-key={card.key} onclick={handleCardClick} role="button" tabindex="0">
+                                <div class="slds-media slds-media_center slds-p-around_small">
+                                    <div class="slds-media__figure">
+                                        <lightning-icon icon-name={card.icon} size="small"></lightning-icon>
+                                    </div>
+                                    <div class="slds-media__body">
+                                        <p class="slds-text-heading_small">{card.title}</p>
+                                        <p class="slds-text-body_small slds-text-color_weak">{card.description}</p>
+                                    </div>
+                                    <div class="slds-no-flex">
+                                        <span class="slds-badge">{card.count}</span>
+                                    </div>
+                                </div>
+                            </article>
+                        </div>
+                    </template>
+                </div>
+
+                <template if:true={selectedCard}>
+                    <div class="slds-card slds-card_boundary">
+                        <div class="slds-card__header slds-grid slds-grid_align-spread slds-wrap">
+                            <h2 class="slds-card__header-title slds-text-heading_small">{selectedCard.title}</h2>
+                            <template if:true={selectedCard.searchable}>
+                                <div class="slds-size_1-of-1 slds-medium-size_1-of-3">
+                                    <lightning-input type="search" data-id="case-search" label="Search cases"
+                                        variant="label-hidden" placeholder="Search case # or subject…"
+                                        value={searchTerm} onchange={handleSearch}></lightning-input>
+                                </div>
+                            </template>
+                        </div>
+                        <div class="slds-card__body">
+                            <template if:true={hasRows}>
+                                <lightning-datatable key-field="id" data={currentRows} columns={currentColumns}
+                                    hide-checkbox-column show-row-number-column="false"></lightning-datatable>
+                            </template>
+                            <template if:false={hasRows}>
+                                <div class="slds-illustration slds-illustration_small slds-p-around_large slds-text-align_center">
+                                    <lightning-icon icon-name="utility:info" size="medium" class="slds-m-bottom_small"></lightning-icon>
+                                    <h3 class="slds-text-heading_small">{emptyTitle}</h3>
+                                    <p class="slds-text-body_small slds-text-color_weak slds-m-top_x-small">{emptyBody}</p>
+                                    <template if:true={isSearchActive}>
+                                        <lightning-button label="Clear search" class="slds-m-top_small" onclick={handleClearSearch}></lightning-button>
+                                    </template>
+                                </div>
+                            </template>
+                        </div>
+                    </div>
+                </template>
+
+            </template>
+        </template>
+    </div>
+</template>

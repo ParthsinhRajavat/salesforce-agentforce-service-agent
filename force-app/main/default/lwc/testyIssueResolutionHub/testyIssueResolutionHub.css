@@ -1,0 +1,184 @@
+.hub {
+    color: #181818;
+}
+
+.status-row {
+    align-items: center;
+    display: flex;
+    gap: 0.5rem;
+}
+
+.status-label {
+    font-size: 1.1rem;
+    font-weight: 700;
+    margin-right: auto;
+}
+
+.section {
+    border-top: 1px solid #d8dde6;
+    padding-top: 0.8rem;
+}
+
+h2 {
+    font-size: 1rem;
+    font-weight: 700;
+    margin-bottom: 0.4rem;
+}
+
+dl {
+    display: grid;
+    grid-template-columns: 8rem 1fr;
+    margin-top: 0.8rem;
+    row-gap: 0.35rem;
+}
+
+dt {
+    color: #5c5c5c;
+    font-weight: 600;
+}
+
+dd {
+    margin: 0;
+}
+
+.callout {
+    background: #f3f6f9;
+    border-left: 3px solid #0b5cab;
+    margin-top: 0.75rem;
+    padding: 0.7rem;
+}
+
+.callout p,
+.evidence,
+.confidence {
+    margin-top: 0.3rem;
+}
+
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+}
+
+.error {
+    color: #ba0517;
+}
+.pipeline-note {
+    background: #fef6e7;
+    border-left: 3px solid #dd7a01;
+    padding: 0.6rem 0.75rem;
+}
+
+.component-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.component-row {
+    border: 1px solid #d8dde6;
+    border-radius: 0.35rem;
+    padding: 0.6rem 0.75rem;
+}
+
+.component-head {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.component-name {
+    font-family: Menlo, Consolas, monospace;
+    font-weight: 700;
+    word-break: break-all;
+}
+
+.component-source {
+    color: #5c5c5c;
+    font-size: 0.75rem;
+    margin-left: auto;
+}
+
+.component-evidence {
+    color: #3e3e3c;
+    font-family: Menlo, Consolas, monospace;
+    font-size: 0.75rem;
+    margin-top: 0.35rem;
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+
+.multiline {
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+
+.recommendation {
+    background: #eef4ff;
+    border-left: 4px solid #0b5cab;
+    border-radius: 0.25rem;
+    padding: 0.75rem;
+}
+
+.recommendation-head {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.recommendation-head h2 {
+    margin: 0 auto 0 0;
+}
+
+.recommendation-next {
+    margin-top: 0.5rem;
+}
+
+.timeline,
+.file-list {
+    list-style: none;
+    margin: 0.5rem 0 0;
+    padding: 0;
+}
+
+.timeline-item,
+.file-row {
+    align-items: flex-start;
+    border-bottom: 1px solid #ecebea;
+    display: flex;
+    gap: 0.6rem;
+    padding: 0.4rem 0;
+}
+
+.file-row {
+    align-items: center;
+}
+
+.file-main {
+    flex: 1;
+    min-width: 0;
+}
+
+.timeline-meta {
+    color: #5c5c5c;
+    font-size: 0.75rem;
+}
+
+.activity-summary {
+    color: #5c5c5c;
+}
+
+.feedback-row {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.feedback-question {
+    color: #5c5c5c;
+    font-weight: 600;
+    margin-right: 0.25rem;
+}

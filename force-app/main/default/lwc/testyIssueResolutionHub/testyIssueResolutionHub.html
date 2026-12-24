@@ -1,0 +1,170 @@
+<template>
+    <lightning-card title="Developer Support - Technical Diagnosis" icon-name="standard:case">
+        <lightning-button-icon slot="actions" icon-name="utility:refresh" alternative-text="Refresh diagnosis" onclick={handleRefresh}></lightning-button-icon>
+        <div class="hub slds-p-around_medium">
+            <div class="status-row">
+                <span class="status-label">Case #{caseNumber}</span>
+                <lightning-badge label={resolutionStatus}></lightning-badge>
+                <lightning-badge label={severity}></lightning-badge>
+            </div>
+
+            <template if:true={errorMessage}>
+                <div class="error slds-m-top_small">{errorMessage}</div>
+            </template>
+
+            <template if:true={isDiagnosisPending}>
+                <div class="pipeline-note slds-m-top_small">
+                    No automated diagnosis on this Case yet. It normally appears within a minute of Testy creating the Case - use Refresh. If it stays empty, the background diagnosis did not run; check ProblemAnalyzerLog records.
+                </div>
+            </template>
+
+            <template if:false={isDiagnosisPending}>
+                <section class="recommendation slds-m-top_medium">
+                    <div class="recommendation-head">
+                        <lightning-icon icon-name="utility:lightbulb" size="x-small"></lightning-icon>
+                        <h2>Recommendation</h2>
+                        <lightning-badge label={automationEligibility}></lightning-badge>
+                        <lightning-badge label={confidenceLabel}></lightning-badge>
+                    </div>
+                    <p class="recommendation-next"><strong>Next step:</strong> {nextStepRecommendation}</p>
+                    <p class="multiline slds-m-top_x-small"><strong>Suggested fix:</strong> {suggestedFix}</p>
+                    <div class="feedback-row slds-m-top_small">
+                        <span class="feedback-question">Was this diagnosis correct?</span>
+                        <lightning-button label="Correct" icon-name="utility:like" variant={correctButtonVariant}
+                            data-value="Correct" onclick={handleFeedback}></lightning-button>
+                        <lightning-button label="Incorrect" icon-name="utility:dislike" variant={incorrectButtonVariant}
+                            data-value="Incorrect" onclick={handleFeedback}></lightning-button>
+                    </div>
+                </section>
+            </template>
+
+            <section class="section slds-m-top_medium">
+                <h2>Affected Salesforce Components</h2>
+                <template if:true={hasComponents}>
+                    <div class="component-list">
+                        <template for:each={components} for:item="component">
+                            <div key={component.key} class="component-row">
+                                <div class="component-head">
+                                    <lightning-badge label={component.componentType}></lightning-badge>
+                                    <template if:true={component.url}>
+                                        <a class="component-name" href={component.url} target="_blank" rel="noopener">{component.name}</a>
+                                    </template>
+                                    <template if:false={component.url}>
+                                        <span class="component-name">{component.name}</span>
+                                    </template>
+                                    <span class="component-source">{component.source}</span>
+                                </div>
+                                <template if:true={component.evidence}>
+                                    <div class="component-evidence">{component.evidence}</div>
+                                </template>
+                            </div>
+                        </template>
+                    </div>
+                </template>
+                <template if:false={hasComponents}>
+                    <p>{noComponentsMessage}</p>
+                </template>
+            </section>
+
+            <section class="section slds-m-top_medium">
+                <h2>Agent Activity</h2>
+                <p class="activity-summary">{actionSummary}</p>
+                <template if:true={hasTimeline}>
+                    <ul class="timeline">
+                        <template for:each={timeline} for:item="event">
+                            <li key={event.key} class="timeline-item">
+                                <lightning-icon icon-name={event.icon} size="x-small"></lightning-icon>
+                                <div>
+                                    <div>{event.label}</div>
+                                    <div class="timeline-meta">
+                                        <lightning-formatted-date-time value={event.occurredAt} year="numeric" month="short" day="2-digit" hour="2-digit" minute="2-digit"></lightning-formatted-date-time>
+                                        · {event.actor}
+                                    </div>
+                                </div>
+                            </li>
+                        </template>
+                    </ul>
+                </template>
+                <template if:false={hasTimeline}>
+                    <p>No agent activity recorded yet.</p>
+                </template>
+            </section>
+
+            <section class="section slds-m-top_medium">
+                <h2>Attached Evidence Files ({fileCount})</h2>
+                <template if:true={hasFiles}>
+                    <ul class="file-list">
+                        <template for:each={files} for:item="file">
+                            <li key={file.documentId} class="file-row">
+                                <lightning-icon icon-name="doctype:txt" size="small"></lightning-icon>
+                                <div class="file-main">
+                                    <a data-id={file.documentId} onclick={handlePreviewFile}>{file.title}</a>
+                                    <div class="timeline-meta">
+                                        {file.extension} · {file.sizeLabel} ·
+                                        <lightning-formatted-date-time value={file.createdDate} year="numeric" month="short" day="2-digit" hour="2-digit" minute="2-digit"></lightning-formatted-date-time>
+                                    </div>
+                                </div>
+                                <lightning-button-icon icon-name="utility:download" alternative-text="Download" variant="bare" data-url={file.downloadUrl} onclick={handleDownloadFile}></lightning-button-icon>
+                            </li>
+                        </template>
+                    </ul>
+                </template>
+                <template if:false={hasFiles}>
+                    <p>No files attached yet. The automated diagnosis attaches a technical evidence file when it finishes.</p>
+                </template>
+            </section>
+
+            <section class="section slds-m-top_medium">
+                <h2>Issue Summary</h2>
+                <dl>
+                    <dt>Subject</dt>
+                    <dd>{subject}</dd>
+                    <dt>Description</dt>
+                    <dd>{description}</dd>
+                    <dt>Assigned developer</dt>
+                    <dd>{ownerName}</dd>
+                </dl>
+                <p>{conversationSummary}</p>
+                <dl>
+                    <dt>Category</dt>
+                    <dd>{issueCategory}</dd>
+                    <dt>Component</dt>
+                    <dd>{component}</dd>
+                    <dt>Expected behavior</dt>
+                    <dd>{expectedBehavior}</dd>
+                    <dt>Actual behavior</dt>
+                    <dd>{actualBehavior}</dd>
+                    <dt>Reproduction steps</dt>
+                    <dd>{reproductionSteps}</dd>
+                    <dt>Source language</dt>
+                    <dd>{sourceLanguage}</dd>
+                </dl>
+            </section>
+
+            <section class="section slds-m-top_medium">
+                <h2>Agentforce AI Diagnosis</h2>
+                <p class="multiline">{diagnosis}</p>
+                <div class="callout">
+                    <strong>Root-cause hypothesis</strong>
+                    <p>{rootCauseHypothesis}</p>
+                </div>
+                <div class="callout">
+                    <strong>Suggested fix</strong>
+                    <p>{suggestedFix}</p>
+                </div>
+                <p class="confidence">{confidenceLabel}</p>
+                <p>Automation eligibility: {automationEligibility}</p>
+            </section>
+
+            <section class="section slds-m-top_medium">
+                <h2>Developer Support Handoff</h2>
+                <p>{actionSummary}</p>
+                <p class="evidence multiline">Evidence: {evidenceReferences}</p>
+                <div class="actions slds-m-top_medium">
+                    <lightning-button label="Copy handoff brief" onclick={copyHandoffBrief}></lightning-button>
+                    <lightning-button variant="brand" label="Send to developer review" onclick={sendToDeveloperReview}></lightning-button>
+                </div>
+            </section>
+        </div>
+    </lightning-card>
+</template>

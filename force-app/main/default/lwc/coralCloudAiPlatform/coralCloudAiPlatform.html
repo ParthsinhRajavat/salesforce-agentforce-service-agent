@@ -1,0 +1,313 @@
+<template>
+    <div class="support-center">
+        <header class="sc-header">
+            <div class="sc-header-inner">
+                <div class="sc-brand">
+                    <lightning-icon icon-name="utility:knowledge_base" size="small" variant="inverse"></lightning-icon>
+                    <span class="sc-brand-title">Coral Cloud Support Center</span>
+                </div>
+                <template if:true={isVerified}>
+                    <span class="sc-verified-pill">
+                        <lightning-icon icon-name="utility:check" size="x-small" variant="inverse"></lightning-icon>
+                        Verified: {verifiedLabel}
+                    </span>
+                </template>
+            </div>
+        </header>
+
+        <template if:true={banner}>
+            <div class="sc-banner slds-theme_warning slds-p-around_small">
+                {banner}
+            </div>
+        </template>
+
+        <main class="sc-main">
+            <!-- ===================== HOME ===================== -->
+            <template if:true={isHome}>
+                <section class="sc-hero slds-text-align_center">
+                    <h1 class="sc-hero-title">How can we help you?</h1>
+                    <p class="sc-hero-subtitle">Search our help resources, or chat with Testy, our AI support assistant.</p>
+                    <div class="sc-search-row">
+                        <lightning-input
+                            type="search"
+                            variant="label-hidden"
+                            label="Search for help"
+                            placeholder="Search for help or describe your issue..."
+                            class="sc-search-input"
+                        ></lightning-input>
+                        <lightning-button
+                            variant="brand"
+                            label="Chat with Testy"
+                            icon-name="utility:einstein"
+                            onclick={openTestyChat}
+                            class="sc-chat-cta"
+                        ></lightning-button>
+                    </div>
+                </section>
+
+                <section class="sc-section">
+                    <h2 class="sc-section-title">Quick Help</h2>
+                    <div class="sc-quick-grid">
+                        <lightning-card class="sc-quick-card" onclick={openTestyChat}>
+                            <div class="sc-quick-card-body slds-p-around_medium">
+                                <lightning-icon icon-name="utility:chat" size="medium" variant="brand"></lightning-icon>
+                                <h3>Create a Support Case</h3>
+                                <p>Chat with Testy to report an issue and get a real Case Number.</p>
+                            </div>
+                        </lightning-card>
+                        <lightning-card class="sc-quick-card" onclick={goTrackCase}>
+                            <div class="sc-quick-card-body slds-p-around_medium">
+                                <lightning-icon icon-name="utility:search" size="medium" variant="brand"></lightning-icon>
+                                <h3>Track My Case</h3>
+                                <p>Enter your Case Number to see its current status.</p>
+                            </div>
+                        </lightning-card>
+                        <lightning-card class="sc-quick-card" onclick={goMyCases}>
+                            <div class="sc-quick-card-body slds-p-around_medium">
+                                <lightning-icon icon-name="utility:record" size="medium" variant="brand"></lightning-icon>
+                                <h3>My Cases</h3>
+                                <p>View all the support cases linked to your account.</p>
+                            </div>
+                        </lightning-card>
+                    </div>
+                </section>
+
+                <section class="sc-section">
+                    <h2 class="sc-section-title">Recent Cases</h2>
+                    <template if:false={isVerified}>
+                        <lightning-card>
+                            <div class="slds-p-around_medium slds-text-align_center">
+                                <p class="slds-m-bottom_small">Verify your identity to see your recent cases.</p>
+                                <lightning-button label="Verify My Identity" variant="brand" onclick={goVerify}></lightning-button>
+                            </div>
+                        </lightning-card>
+                    </template>
+                    <template if:true={isVerified}>
+                        <template if:true={hasMyCases}>
+                            <div class="sc-case-list">
+                                <template for:each={myCases} for:item="c">
+                                    <div key={c.caseNumber} class="sc-case-row" data-case-number={c.caseNumber} onclick={handleViewCase}>
+                                        <div class="sc-case-row-main">
+                                            <span class="sc-case-number">#{c.caseNumber}</span>
+                                            <span class="sc-case-subject">{c.subject}</span>
+                                        </div>
+                                        <div class="sc-case-row-meta">
+                                            <lightning-badge label={c.status}></lightning-badge>
+                                            <lightning-badge label={c.priority}></lightning-badge>
+                                        </div>
+                                    </div>
+                                </template>
+                            </div>
+                        </template>
+                        <template if:false={hasMyCases}>
+                            <p class="slds-text-color_weak">You don't have any support cases yet.</p>
+                        </template>
+                    </template>
+                </section>
+
+                <section class="sc-section sc-help-footer">
+                    <h2 class="sc-section-title">Need more help?</h2>
+                    <p>Testy can help troubleshoot your issue conversationally and create a support case when one is needed.</p>
+                    <lightning-button label="Chat with Testy" variant="neutral" onclick={openTestyChat}></lightning-button>
+                </section>
+            </template>
+
+            <!-- ===================== VERIFY ===================== -->
+            <template if:true={isVerify}>
+                <section class="sc-panel">
+                    <lightning-card title="Verify Your Identity" icon-name="utility:lock">
+                        <div class="slds-p-around_medium">
+                            <template if:true={verifyError}>
+                                <div class="sc-inline-error slds-m-bottom_small">{verifyError}</div>
+                            </template>
+                            <template if:true={verifyInfo}>
+                                <div class="sc-inline-info slds-m-bottom_small">{verifyInfo}</div>
+                            </template>
+
+                            <div if:true={verifyBusy} class="slds-align_absolute-center slds-p-vertical_medium">
+                                <lightning-spinner alternative-text="Working" size="small"></lightning-spinner>
+                            </div>
+
+                            <template if:false={verifyBusy}>
+                                <template if:true={isEmailStage}>
+                                    <lightning-input
+                                        type="email"
+                                        label="Email"
+                                        placeholder="customer@email.com"
+                                        value={verifyEmailInput}
+                                        onchange={handleEmailInputChange}
+                                    ></lightning-input>
+                                    <div class="slds-m-top_medium">
+                                        <lightning-button variant="brand" label="Continue" onclick={sendCode}></lightning-button>
+                                    </div>
+                                </template>
+                                <template if:false={isEmailStage}>
+                                    <lightning-input
+                                        type="text"
+                                        label="Verification Code"
+                                        placeholder="******"
+                                        value={verifyCodeInput}
+                                        onchange={handleCodeInputChange}
+                                    ></lightning-input>
+                                    <div class="slds-m-top_medium sc-button-row">
+                                        <lightning-button variant="brand" label="Verify" onclick={confirmCode}></lightning-button>
+                                        <lightning-button variant="neutral" label="Resend code" onclick={sendCode}></lightning-button>
+                                        <lightning-button variant="neutral" label="Use a different email" onclick={resendCode}></lightning-button>
+                                    </div>
+                                </template>
+                            </template>
+                        </div>
+                    </lightning-card>
+                    <div class="slds-m-top_small">
+                        <lightning-button label="Cancel" variant="base" onclick={goHome}></lightning-button>
+                    </div>
+                </section>
+            </template>
+
+            <!-- ===================== TRACK MY CASE ===================== -->
+            <template if:true={isTrackCase}>
+                <section class="sc-panel">
+                    <lightning-card title="Track My Case" icon-name="utility:search">
+                        <div class="slds-p-around_medium">
+                            <div class="sc-track-row">
+                                <lightning-input
+                                    type="text"
+                                    label="Enter your Case Number"
+                                    placeholder="00001146"
+                                    value={trackCaseNumberInput}
+                                    onchange={handleTrackCaseNumberChange}
+                                ></lightning-input>
+                                <lightning-button
+                                    variant="brand"
+                                    label="Track Case"
+                                    onclick={trackCase}
+                                    class="sc-track-btn"
+                                ></lightning-button>
+                            </div>
+
+                            <template if:true={trackCaseLoading}>
+                                <div class="slds-align_absolute-center slds-p-vertical_medium">
+                                    <lightning-spinner alternative-text="Searching" size="small"></lightning-spinner>
+                                </div>
+                            </template>
+
+                            <template if:true={trackCaseError}>
+                                <div class="sc-inline-error slds-m-top_medium">{trackCaseError}</div>
+                            </template>
+
+                            <template if:true={trackedCase}>
+                                <div class="sc-case-result slds-m-top_medium">
+                                    <h3>Case #{trackedCase.caseNumber}</h3>
+                                    <p class="sc-case-result-subject">{trackedCase.subject}</p>
+                                    <dl class="sc-detail-list">
+                                        <dt>Status</dt>
+                                        <dd><lightning-badge label={trackedCase.status}></lightning-badge></dd>
+                                        <dt>Priority</dt>
+                                        <dd><lightning-badge label={trackedCase.priority}></lightning-badge></dd>
+                                        <dt>Created</dt>
+                                        <dd>{trackedCase.createdLabel}</dd>
+                                        <dt>Last Updated</dt>
+                                        <dd>{trackedCase.lastModifiedLabel}</dd>
+                                    </dl>
+                                    <p class="sc-current-status">Your case is currently being reviewed by our support team.</p>
+                                    <lightning-button label="View Full Details" variant="brand" onclick={viewTrackedCaseDetails}></lightning-button>
+
+                                    <div class="sc-feedback slds-m-top_large">
+                                        <template if:false={feedbackSubmitted}>
+                                            <p class="sc-feedback-prompt">Was this helpful?</p>
+                                            <div class="sc-button-row">
+                                                <lightning-button label="👍 Yes" data-helpful="true" onclick={sendFeedback}></lightning-button>
+                                                <lightning-button label="👎 No" data-helpful="false" onclick={sendFeedback}></lightning-button>
+                                            </div>
+                                        </template>
+                                        <template if:true={feedbackSubmitted}>
+                                            <p class="sc-feedback-thanks">Thanks for your feedback!</p>
+                                        </template>
+                                    </div>
+                                </div>
+                            </template>
+                        </div>
+                    </lightning-card>
+                    <div class="slds-m-top_small">
+                        <lightning-button label="Back to Home" variant="base" onclick={goHome}></lightning-button>
+                    </div>
+                </section>
+            </template>
+
+            <!-- ===================== MY CASES ===================== -->
+            <template if:true={isMyCases}>
+                <section class="sc-panel">
+                    <lightning-card title="My Cases" icon-name="utility:record">
+                        <div class="slds-p-around_medium">
+                            <template if:true={myCasesLoading}>
+                                <div class="slds-align_absolute-center slds-p-vertical_medium">
+                                    <lightning-spinner alternative-text="Loading" size="small"></lightning-spinner>
+                                </div>
+                            </template>
+                            <template if:true={myCasesError}>
+                                <div class="sc-inline-error">{myCasesError}</div>
+                            </template>
+                            <template if:true={hasMyCases}>
+                                <div class="sc-case-list">
+                                    <template for:each={myCases} for:item="c">
+                                        <div key={c.caseNumber} class="sc-case-row">
+                                            <div class="sc-case-row-main">
+                                                <span class="sc-case-number">#{c.caseNumber}</span>
+                                                <span class="sc-case-subject">{c.subject}</span>
+                                            </div>
+                                            <div class="sc-case-row-meta">
+                                                <lightning-badge label={c.status}></lightning-badge>
+                                                <lightning-badge label={c.priority}></lightning-badge>
+                                                <lightning-button
+                                                    label="View"
+                                                    variant="neutral"
+                                                    data-case-number={c.caseNumber}
+                                                    onclick={handleViewCase}
+                                                ></lightning-button>
+                                            </div>
+                                        </div>
+                                    </template>
+                                </div>
+                            </template>
+                            <template if:false={hasMyCases}>
+                                <template if:false={myCasesLoading}>
+                                    <p class="slds-text-color_weak">You don't have any support cases yet.</p>
+                                </template>
+                            </template>
+                        </div>
+                    </lightning-card>
+                    <div class="slds-m-top_small">
+                        <lightning-button label="Back to Home" variant="base" onclick={goHome}></lightning-button>
+                    </div>
+                </section>
+            </template>
+
+            <!-- ===================== CASE DETAIL ===================== -->
+            <template if:true={isCaseDetail}>
+                <section class="sc-panel">
+                    <lightning-card title="Case Details" icon-name="standard:case">
+                        <div class="slds-p-around_medium">
+                            <h2>Case #{selectedCase.caseNumber}</h2>
+                            <p class="sc-case-result-subject">{selectedCase.subject}</p>
+                            <div class="sc-button-row slds-m-vertical_small">
+                                <lightning-badge label={selectedCase.status}></lightning-badge>
+                                <lightning-badge label={selectedCase.priority}></lightning-badge>
+                            </div>
+                            <h3 class="slds-m-top_medium">Description</h3>
+                            <p>{selectedCase.description}</p>
+                            <dl class="sc-detail-list slds-m-top_medium">
+                                <dt>Created</dt>
+                                <dd>{selectedCase.createdLabel}</dd>
+                                <dt>Last Updated</dt>
+                                <dd>{selectedCase.lastModifiedLabel}</dd>
+                            </dl>
+                        </div>
+                    </lightning-card>
+                    <div class="slds-m-top_small">
+                        <lightning-button label="Back" variant="base" onclick={backFromDetail}></lightning-button>
+                    </div>
+                </section>
+            </template>
+        </main>
+    </div>
+</template>
